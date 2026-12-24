@@ -1,0 +1,29 @@
+[project]
+name = "smart-data-import"
+version = "0.1.0"
+description = "Turn messy spreadsheets into clean data: AI matches the columns, Python checks every row"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "defusedxml>=0.7",
+    "fastapi>=0.115",
+    "openai>=1.60",
+    "openpyxl>=3.1",
+    "pydantic-settings>=2.7",
+    "python-multipart>=0.0.20",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=8.3", "ruff>=0.9", "uvicorn>=0.34"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"evals/cases.py" = ["E501"]

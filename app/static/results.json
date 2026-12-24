@@ -1,0 +1,41 @@
+[
+  {
+    "model": "Code only",
+    "columns": 90,
+    "right": 41,
+    "missed": 49,
+    "wrong": 0,
+    "specialties": {
+      "words": 30,
+      "right": 9,
+      "missed": 21,
+      "wrong": 0
+    }
+  },
+  {
+    "model": "openai/gpt-oss-120b",
+    "columns": 90,
+    "right": 88,
+    "missed": 2,
+    "wrong": 0,
+    "specialties": {
+      "words": 30,
+      "right": 30,
+      "missed": 0,
+      "wrong": 0
+    }
+  },
+  {
+    "model": "openai/gpt-oss-20b",
+    "columns": 90,
+    "right": 88,
+    "missed": 1,
+    "wrong": 1,
+    "specialties": {
+      "words": 30,
+      "right": 30,
+      "missed": 0,
+      "wrong": 0
+    }
+  }
+]

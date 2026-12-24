@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Data Import: messy spreadsheets become clean data</title>
+    <meta name="description" content="Upload a messy spreadsheet. AI matches the columns, Python checks every row, and you approve the result." />
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script type="module" src="/static/js/main.js"></script>
+    <script type="module" src="/static/js/results.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <div class="wrap">
+        <a href="/">Smart Data Import</a>
+        <nav aria-label="Main">
+          <a href="#how">How it works</a>
+          <a href="https://github.com/kondetisidhartha/smart-data-import">Code</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="band">
+      <div class="wrap">
+        <h1>Turn messy spreadsheets into clean data</h1>
+        <p>
+          AI finds out which column is which. Python checks and cleans every row. You decide what neither of
+          them can know.
+        </p>
+      </div>
+    </div>
+
+    <main class="wrap">
+      <div class="app">
+        <section class="card" aria-labelledby="file-title">
+          <h2 id="file-title"><span class="step">1</span>Choose a file</h2>
+          <div class="choices">
+            <div id="samples" class="choices"></div>
+            <div id="drop">
+              <label for="file" class="button light">Upload a spreadsheet</label>
+              <input id="file" type="file" accept=".csv,.xlsx,.tsv,.txt" />
+              <p>Or drop it here. CSV or Excel, up to 1,000 rows and 2 MB.</p>
+            </div>
+          </div>
+          <p id="file-message" class="message" role="status" hidden></p>
+          <p class="privacy">
+            This demo is made for lists of medical providers, and the samples are invented. Your file is not
+            stored. The AI gets the column names, patterns like “Aaaa 99”, and specialties that are not on the
+            list. Please do not upload data about real people.
+          </p>
+        </section>
+
+        <section id="match" class="card" aria-labelledby="match-title" hidden>
+          <h2 id="match-title"><span class="step">2</span>Match the columns</h2>
+          <p>Is every column in the right place? You can change each one.</p>
+          <p id="match-message" class="message bad" role="status" hidden></p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">Column in the file</th><th scope="col">Examples</th><th scope="col">Field</th><th scope="col">Why</th></tr>
+              </thead>
+              <tbody id="columns"></tbody>
+            </table>
+          </div>
+          <div class="row">
+            <button id="check" class="button" type="button">Check the rows</button>
+            <span id="missing" class="message" role="status"></span>
+          </div>
+        </section>
+
+        <section id="review" class="card" aria-labelledby="review-title" hidden>
+          <h2 id="review-title"><span class="step">3</span>Review and download</h2>
+          <div id="numbers" class="numbers" aria-live="polite"></div>
+          <p id="changes" class="message"></p>
+          <p id="review-message" class="message" role="status" hidden></p>
+          <div id="questions"></div>
+          <div id="filters" class="row" role="group" aria-label="Rows to show"></div>
+          <div class="scroll"><table id="rows"></table></div>
+          <div class="row">
+            <button class="button" type="button" data-download="xlsx">Download clean Excel file</button>
+            <button class="button light" type="button" data-download="csv">Clean CSV</button>
+            <button class="button light" type="button" data-download="problems">Other rows with reasons</button>
+          </div>
+        </section>
+      </div>
+
+      <section id="how" class="notes" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <p class="lead">
+          Lists from other companies always look different. The AI is only used for what rules cannot do:
+          understanding what a name means. Everything that can be checked is checked by code.
+        </p>
+        <details open>
+          <summary>Step by step</summary>
+          <ol>
+            <li><strong>Read.</strong> Python finds the real table between titles, empty rows and totals, in CSV and Excel files.</li>
+            <li><strong>Match by code.</strong> Known column names, and values that prove themselves, need no AI. An ID with a correct check digit is such a proof.</li>
+            <li><strong>Match by AI.</strong> A language model gets the other columns: their names and a pattern of the values, never the values. It answers with a field from a fixed list.</li>
+            <li><strong>Check the AI.</strong> Code refuses impossible suggestions, such as a column without dates as the start date.</li>
+            <li><strong>Clean.</strong> Python writes dates, phone numbers, states, names and IDs in one way. It never guesses: what is not certain becomes a problem or a question.</li>
+            <li><strong>Decide.</strong> You answer the questions and correct the problems. After every change, all rows are checked again.</li>
+            <li><strong>Download.</strong> The server checks everything once more. Rows with problems are in a second file, with the reason.</li>
+          </ol>
+        </details>
+        <details id="results" hidden>
+          <summary>How well the matching works</summary>
+          <p>
+            I wrote 10 tables with unusual column names, some of them in German and Spanish, and 30 words for
+            specialties. They contain traps, such as a fax number, a birthday and a dentist. This is a small test,
+            and I also used it while building, so other files can give worse results. A wrong match is worse than a
+            missed one, because it is easier to overlook.
+          </p>
+          <div class="scroll"><table id="results-table"></table></div>
+        </details>
+        <details>
+          <summary>The key code</summary>
+          <p><strong>app/matching/columns.py</strong>: the model suggests, code decides.</p>
+          <pre data-source="app/matching/columns.py"><code>for column in open_columns:
+    target = answer.get(str(column))
+    if target in TARGETS and is_free(target, found) and is_possible(target, values[column]):
+        found[column] = (target, "ai")</code></pre>
+          <p><strong>app/matching/columns.py</strong>: the AI does not need to know who somebody is.</p>
+          <pre data-source="app/matching/columns.py"><code>text = re.sub(r"[^\W\d_]", lambda match: "A" if match[0].isupper() else "a", text[:30])
+return re.sub(r"\d", "9", text)</code></pre>
+        </details>
+        <details>
+          <summary>Three problems that real files have</summary>
+          <ul>
+            <li><strong>Is 03/04/2025 in March or April?</strong> The app looks for a date in the file that only works one way, like 23/04/2025. If there is none, or if the file mixes both, it asks you.</li>
+            <li><strong>Excel deletes zeros.</strong> The ID 01234567 becomes the number 1234567. The check digit proves that the zero belongs there, so the app can put it back safely. The clean Excel file saves IDs as text, so it does not happen again.</li>
+            <li><strong>A copy is not always a copy.</strong> Two identical rows become one. If two rows have the same ID but different values, only a person can know which one is right.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Questions and answers</summary>
+          <dl>
+            <dt>Why not let the AI clean the whole table?</dt>
+            <dd>It would be slower, cost more with every row, and could change a value without anybody noticing. Rules give the same result every time and can be tested. The number of AI requests does not grow with the number of rows.</dd>
+            <dt>What happens if the AI is not available?</dt>
+            <dd>The app still works. Code matches the known columns, and you choose the others.</dd>
+            <dt>Why is there no database?</dt>
+            <dd>The app does not need to remember anything. The table stays in your browser and is sent along with every step. This is simple, and nothing can leak that was never stored. For very large files, I would store them for a short time and work in the background.</dd>
+            <dt>Can a file attack the app?</dt>
+            <dd>Files are limited in size, also after unpacking. Text from a file is never shown as HTML. In the file with problems, cells that start like a formula get a quote mark, so Excel does not run them. A column name could try to give the AI instructions, but the AI can only choose from a fixed list.</dd>
+            <dt>What can still go wrong?</dt>
+            <dd>A match can be possible but wrong, such as a birthday as the start date. That is why a person confirms the columns before anything is cleaned.</dd>
+            <dt>What would you improve next?</dt>
+            <dd>Remember confirmed matches, so the next file from the same sender needs no questions, and let people define their own fields.</dd>
+          </dl>
+        </details>
+      </section>
+    </main>
+
+    <footer class="bar"><p class="wrap">Built by Sidhartha Kondeti</p></footer>
+  </body>
+</html>
