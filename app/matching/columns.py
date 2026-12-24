@@ -11,6 +11,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..cleaning.fields import FULL_NAME, TARGETS, share_that_fits
+from ..cleaning.values import EMPTY
 from ..files.table import Table
 from .llm import LLM, LLMUnavailableError, object_schema
 
@@ -70,7 +71,10 @@ class Matches(BaseModel):
 
 
 async def match_columns(table: Table, llm: LLM) -> Matches:
-    values = [table.values(index)[:SAMPLE] for index in range(len(table.columns))]
+    values = [
+        [text for text in table.values(index) if text.lower() not in EMPTY][:SAMPLE]
+        for index in range(len(table.columns))
+    ]
     found = match_known_names(table.columns, values)
     match_proven_values(values, found)
     is_ai_available = True
