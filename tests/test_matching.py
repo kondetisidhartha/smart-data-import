@@ -85,3 +85,10 @@ async def test_specialties_without_ai(llm):
 
 def test_mask():
     assert mask("Zoë O'Hara 12") == "Aaa A'Aaaa 99"
+
+
+async def test_words_for_empty_cells_do_not_count(make_table, llm, model):
+    model.replies = [{"1": "end_date"}]
+    table = make_table("State | Trm", "TX | n/a", "TX | -", "TX | 2025-01-31", "TX | N/A")
+    result = await match_columns(table, llm)
+    assert targets(result)[1] == ("end_date", "ai")
