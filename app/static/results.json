@@ -1,0 +1,28 @@
+[
+  {
+    "model": "Code only",
+    "columns": 90,
+    "right": 41,
+    "missed": 49,
+    "wrong": 0,
+    "specialties": {
+      "words": 30,
+      "right": 9,
+      "missed": 21,
+      "wrong": 0
+    }
+  },
+  {
+    "model": "llama3.2:3b",
+    "columns": 90,
+    "right": 71,
+    "missed": 14,
+    "wrong": 5,
+    "specialties": {
+      "words": 30,
+      "right": 28,
+      "missed": 0,
+      "wrong": 2
+    }
+  }
+]
